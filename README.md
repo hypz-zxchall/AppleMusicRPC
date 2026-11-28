@@ -25,14 +25,25 @@ A lightweight native macOS utility (Swift + SwiftUI + AppKit) that broadcasts yo
 - Swift 6+ / Xcode Command Line Tools
 - Discord desktop app running locally
 
-## Build & Run
+## Install from Releases (DMG)
+
+1. Download the latest `AppleMusicRPC-*.dmg` from [Releases](https://github.com/hypz-zxchall/AppleMusicRPC/releases).
+2. Open the `.dmg` and drag **AppleMusicRPC.app** into **Applications**.
+3. On first launch, if macOS warns about an unsigned open-source build, right-click **AppleMusicRPC.app → Open**, or run:
+   ```bash
+   xattr -cr /Applications/AppleMusicRPC.app
+   ```
+
+## Build from Source (Universal macOS Binary + DMG)
 
 ```bash
 git clone https://github.com/hypz-zxchall/AppleMusicRPC.git
 cd AppleMusicRPC
-./Scripts/build_app.sh
+./Scripts/build_dmg.sh
 open dist/AppleMusicRPC.app
 ```
+
+To build only the `.app` bundle (without `.dmg`): `./Scripts/build_app.sh`.
 
 ## Setup (Discord Application ID)
 

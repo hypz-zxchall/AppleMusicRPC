@@ -1,0 +1,36 @@
+name: Release DMG
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run tests
+        run: swift test --enable-swift-testing
+
+      - name: Build Universal .app and .dmg
+        run: ./Scripts/build_dmg.sh
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          DMG_FILE="$(ls dist/AppleMusicRPC-*.dmg | head -n 1)"
+          SHA256="$(shasum -a 256 "$DMG_FILE" | awk '{print $1}')"
+          gh release create "$TAG" "$DMG_FILE" \
+            --title "Apple Music RPC $TAG" \
+            --notes $'Universal macOS build (Apple Silicon + Intel, macOS 14+).\n\n### Installation\n1. Open the `.dmg` and drag **AppleMusicRPC.app** to **Applications**.\n2. If macOS Gatekeeper warns about an unsigned open-source build on first launch, right-click **AppleMusicRPC.app → Open**, or run:\n   ```bash\n   xattr -cr /Applications/AppleMusicRPC.app\n   ```\n\n**SHA-256:** `'"$SHA256"'`'
